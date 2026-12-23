@@ -113,3 +113,36 @@ def test_settle_one_payer_and_many():
     assert bal == {"A": -600, "B": -200, "C": 400, "D": 400} and len(t) <= 3
     with pytest.raises(ValueError):
         settle({"A": 10}, {"A": 5})
+
+
+def test_grand_total_beats_first_total():
+    b = parse_lines(["ISI CAMPUR 1 43,636 43,636", "A.MINERAL BOTOL 1 8,000 8,000", "TOTAL 51,636",
+                     "TAX 10.00 % 5,164", "GRAND TOTAL 56,800", "TUNAI 110,000", "KEMBALI 53,200"])
+    assert b.total == 56800 and b.tax == 5164 and b.consistent
+
+
+def test_item_count_is_not_a_total():
+    b = parse_lines(["Thai Iced Tea (L)", "1 16,363 16,363", "Jumlah Item 1", "Sub Total 16,363",
+                     "Pajak Resto 1,636", "Grand Total 17,999"])
+    assert [(i.name, i.price) for i in b.items] == [("Thai Iced Tea (L)", 16363)]
+    assert b.total == 17999 and b.tax == 1636 and b.consistent
+
+
+def test_label_and_amount_on_two_rows():
+    b = parse_lines(["Lemon Tea (L) 25.000", "Subtotal", "25.000", "TOTAL", "25.000", "CASH 30.000", "CHANGED 5.000"])
+    assert b.subtotal == 25000 and b.total == 25000 and len(b.items) == 1
+
+
+def test_wrapped_name_and_product_code():
+    b = parse_lines(["CHULPAN CHEESE 1 230,000", "DAK GALBI", "EL KEUN 1 120,000", "Sub Total 350,000",
+                     "4003-Blueberry Fuji", "40.000 x1 40.000"])
+    assert b.items[0].name == "CHULPAN CHEESE DAK GALBI"
+    b = parse_lines(["4003-Blueberry Fuji", "40.000 x1 40.000", "Total Item: 1", "Total. 40.000"])
+    assert [(i.name, i.price) for i in b.items] == [("Blueberry Fuji", 40000)] and b.total == 40000
+
+
+def test_negative_line_is_a_discount_and_currency_words_dropped():
+    b = parse_lines(["1 Mango Lemon Tea Rp 29,090", "1 Discount BCA 15% -Rp 4,364", "P.Rest 10 % 2,473",
+                     "TOTAL: Rp 27,199", "Visa Rp 27,199"])
+    assert [(i.name, i.price) for i in b.items] == [("Mango Lemon Tea", 29090)]
+    assert b.discount == 4364 and b.tax == 2473 and b.total == 27199 and b.consistent

@@ -11,7 +11,8 @@ receipt is parsed two ways:
 The gap between the two is the cost of reading the photo; the gap between
 perfect OCR and 100% is the cost of understanding the layout.
 
-  python eval/cord_eval.py            # writes results/cord.json, cord_per_receipt.csv
+  python eval/cord_eval.py validation  # the split the parser rules were tuned on
+  python eval/cord_eval.py test        # reported numbers; writes results/cord_test.json
 """
 from __future__ import annotations
 
@@ -31,7 +32,8 @@ from app.money import find_amounts  # noqa: E402
 from app.parser import Box, parse_boxes  # noqa: E402
 
 REPO = "naver-clova-ix/cord-v2"
-CACHE = ROOT / "data" / "cord_test.parquet"
+SPLIT = sys.argv[1] if len(sys.argv) > 1 else "test"   # tune on validation, report on test
+CACHE = ROOT / "data" / f"cord_{SPLIT}.parquet"
 
 
 def load():
@@ -39,7 +41,7 @@ def load():
     import requests
     if not CACHE.exists():
         CACHE.parent.mkdir(exist_ok=True)
-        urls = requests.get(f"https://huggingface.co/api/datasets/{REPO}/parquet/default/test", timeout=60).json()
+        urls = requests.get(f"https://huggingface.co/api/datasets/{REPO}/parquet/default/{SPLIT}", timeout=60).json()
         frames = [pd.read_parquet(io.BytesIO(requests.get(u, timeout=600).content)) for u in urls]
         pd.concat(frames).to_parquet(CACHE)
     return pd.read_parquet(CACHE)
@@ -147,9 +149,9 @@ def main():
     out = {"perfect_ocr": summarise(sub("perfect_")), "rapidocr": summarise(sub("ocr_")),
            "seconds_per_receipt_median": sorted(secs)[len(secs) // 2]}
     (ROOT / "results").mkdir(exist_ok=True)
-    (ROOT / "results" / "cord.json").write_text(json.dumps(out, indent=2))
+    (ROOT / "results" / f"cord_{SPLIT}.json").write_text(json.dumps(out, indent=2))
     import pandas as pd
-    pd.DataFrame(per).to_csv(ROOT / "results" / "cord_per_receipt.csv", index=False)
+    pd.DataFrame(per).to_csv(ROOT / "results" / f"cord_{SPLIT}_per_receipt.csv", index=False)
     print(json.dumps(out, indent=2))
 
 
