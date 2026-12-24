@@ -22,4 +22,5 @@ COPY --from=web /web/dist frontend/dist
 ENV SPLITSNAP_DB=/tmp/splitsnap.db
 USER user
 EXPOSE 7860
-CMD ["uvicorn", "app.main:app", "--app-dir", "backend", "--host", "0.0.0.0", "--port", "7860"]
+# Hugging Face uses 7860; Render and most hosts pass $PORT
+CMD ["sh", "-c", "uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port ${PORT:-7860}"]
