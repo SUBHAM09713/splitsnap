@@ -1,0 +1,27 @@
+{
+  "perfect_ocr": {
+    "receipts": 100,
+    "total_accuracy": 0.77,
+    "item_price_precision": 0.8090277777777778,
+    "item_price_recall": 0.9588477366255144,
+    "item_price_f1": 0.8775894538606404,
+    "item_name_and_price_recall": 0.8765432098765432,
+    "whole_bill_exact": 0.53,
+    "flagged_consistent": 0.58,
+    "exact_when_flagged_consistent": 0.8448275862068966,
+    "exact_when_not_flagged": 0.09523809523809523
+  },
+  "rapidocr": {
+    "receipts": 100,
+    "total_accuracy": 0.59,
+    "item_price_precision": 0.726962457337884,
+    "item_price_recall": 0.8765432098765432,
+    "item_price_f1": 0.7947761194029851,
+    "item_name_and_price_recall": 0.7860082304526749,
+    "whole_bill_exact": 0.35,
+    "flagged_consistent": 0.42,
+    "exact_when_flagged_consistent": 0.7857142857142857,
+    "exact_when_not_flagged": 0.034482758620689655
+  },
+  "seconds_per_receipt_median": 2.5261865330003275
+}
