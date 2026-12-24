@@ -22,6 +22,13 @@ app = FastAPI(title="SplitSnap", version="1.0")
 db.init()
 
 
+@app.on_event("startup")
+def _warm():
+    import threading
+    from .ocr import warm_up
+    threading.Thread(target=warm_up, daemon=True).start()
+
+
 class ItemIn(BaseModel):
     id: str | None = None
     name: str = Field(min_length=1, max_length=80)

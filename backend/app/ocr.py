@@ -14,7 +14,7 @@ from PIL import Image, ImageOps
 
 from .parser import Box
 
-MAX_SIDE = 1600
+MAX_SIDE = 1280   # receipts stay legible; OCR time grows with pixels
 
 
 @lru_cache(maxsize=1)
@@ -41,3 +41,11 @@ def read_boxes(img: Image.Image, min_score: float = 0.5) -> list[Box]:
         ys = [p[1] for p in quad]
         boxes.append(Box(text.strip(), min(xs), min(ys), max(xs), max(ys)))
     return boxes
+
+
+def warm_up():
+    """Load the models before the first request (they take a while on a small server)."""
+    try:
+        _engine()
+    except Exception:  # OCR not installed (tests, typed-items-only setups)
+        pass

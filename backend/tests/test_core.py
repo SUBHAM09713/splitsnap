@@ -146,3 +146,8 @@ def test_negative_line_is_a_discount_and_currency_words_dropped():
                      "TOTAL: Rp 27,199", "Visa Rp 27,199"])
     assert [(i.name, i.price) for i in b.items] == [("Mango Lemon Tea", 29090)]
     assert b.discount == 4364 and b.tax == 2473 and b.total == 27199 and b.consistent
+
+
+def test_tax_glued_to_rate():
+    b = parse_lines(["Dosa 150.00", "CGST2.5% 3.75", "SGST2.5% 3.75", "Total 157.50"])
+    assert [i.name for i in b.items] == ["Dosa"] and b.tax == 750 and b.consistent

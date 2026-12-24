@@ -56,6 +56,9 @@ export default function Home({ onOpen }: { onOpen: (id: string) => void }) {
             }}
           />
         </div>
+        {busy && busy !== "manual" && (
+          <p className="muted small">The demo runs on a free server with a tenth of a CPU, so reading a bill can take a minute. On a laptop it takes about 2 seconds.</p>
+        )}
         {error && <p className="error">{error}</p>}
         <button className="link" onClick={() => setManual(!manual)}>
           {manual ? "Hide" : "No photo? Type the items instead"}

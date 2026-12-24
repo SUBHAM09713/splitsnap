@@ -80,7 +80,7 @@ class ParsedBill:
 SUMMARY = [
     ("subtotal", re.compile(r"\bsub\s*-?\s*total\b|\bsubttl\b|\bsub\s*ttl\b|\bamount\s+before|\bnet\s*total\b|"
                             r"\bnet\d?\s*amt\b|\bnet\s*sales\b|\btotal\s*sales\b|\btaxable\b", re.I)),
-    ("tax", re.compile(r"\b(c?s?gst|igst|vat|tax|pb\s*1|ppn|cess|pajak|p\.?\s*rest(o)?)\b", re.I)),
+    ("tax", re.compile(r"(?<![a-z])(c?s?gst|igst|vat|tax|pb\s*1|ppn|cess|pajak|p\.?\s*rest(o)?)(?![a-z])", re.I)),  # "SGST2.5%" too
     ("service", re.compile(r"\b(service|servi\w*|svc|srv|s\s*/\s*c|suc\s*chg|svc\s*chg|srv\s*chg)\b", re.I)),
     ("discount", re.compile(r"\b(disc(ount)?|promo|off|potongan|diskon)\b", re.I)),
     ("total", re.compile(r"(?<![a-z])(grand\s*total|gran\s*d\s*total|total|net\s*amount|amount\s*(due|payable)|ttl|"
